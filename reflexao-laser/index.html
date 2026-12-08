@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio de Óptica: Reflexão Laser</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Engine de Física Matter.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+</head>
+<body>
+    <!-- HUD do Jogo -->
+    <div id="ui">
+        <h1>DESAFIO DE ÓPTICA</h1>
+        <div class="stats">
+            <div class="stat-item">
+                <span class="label">NÍVEL:</span>
+                <span id="level-val" class="value">1</span>
+            </div>
+            <div class="stat-item">
+                <span class="label">MISSÃO:</span>
+                <span id="mission-text" class="value">Atingir o alvo com 2 espelhos</span>
+            </div>
+            <div class="stat-item">
+                <span class="label">REFLEXÕES ATUAIS:</span>
+                <span id="current-reflections" class="value">0</span>
+            </div>
+        </div>
+        <div id="message" class="hidden">ALVO ATINGIDO!</div>
+        <button id="toggle-protractor">MOSTRAR TRANSFERIDOR</button>
+    </div>
+
+    <!-- Transferidor Virtual -->
+    <div id="protractor-container" class="hidden">
+        <div id="protractor">
+            <div id="rotate-handle"></div>
+        </div>
+    </div>
+
+    <!-- Vídeo oculto para ler a câmera -->
+    <video id="webcam" autoplay playsinline style="display: none;"></video>
+    <!-- Canvas oculto para processar os pixels da câmera -->
+    <canvas id="cv-canvas" style="display: none;"></canvas>
+    
+    <!-- O Matter.js vai injetar o canvas do jogo aqui -->
+    <div id="game-container"></div>
+
+    <script src="main.js"></script>
+</body>
+</html>
