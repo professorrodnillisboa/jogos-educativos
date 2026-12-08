@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Pong: Desafio de Potenciação | Ciência Makers</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="arcade-container">
+        <!-- Header HUD -->
+        <header class="game-header">
+            <a href="https://cienciamakers.com.br/jogos" class="back-link"><i class="fa-solid fa-arrow-left"></i> Sair</a>
+            <div class="neon-panel stats">
+                <span>SCORE: <span id="val-score">0000</span></span>
+            </div>
+        </header>
+
+        <!-- Game Interface -->
+        <main class="game-stage">
+            <canvas id="pongCanvas"></canvas>
+
+            <!-- Question HUD Overlay -->
+            <div id="question-hud" class="hud-center">
+                <div class="formula-display">
+                    <span id="formula-text">3² · 3³</span>
+                </div>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label>BASE</label>
+                        <input type="number" id="input-base" maxlength="1" placeholder="?">
+                    </div>
+                    <div class="input-group">
+                        <label>EXPOENTE</label>
+                        <input type="number" id="input-exp" maxlength="2" placeholder="?">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overlays -->
+            <div id="overlay" class="overlay">
+                <div class="overlay-content">
+                    <h1 class="neon-text">POWER PONG</h1>
+                    <p>Aplique as propriedades das potências para rebater a bola!</p>
+                    <div class="best-score-overlay">RECORD: <span id="best-overlay">0000</span></div>
+                    <button id="start-btn" class="btn-neon">START MISSION</button>
+                    <div class="guide">
+                        <p><i class="fa-solid fa-bolt"></i> Digite a <strong>Base</strong> e depois o <strong>Expoente</strong> resultante.</p>
+                        <p><i class="fa-solid fa-keyboard"></i> Use <strong>Tab</strong> ou <strong>Enter</strong> para alternar.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
