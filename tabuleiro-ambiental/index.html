@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabuleiro Ambiental | Ciência Makers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     TELA DE INÍCIO
+═══════════════════════════════════════ -->
+<div id="screen-intro" class="screen active">
+    <div class="intro-particles"></div>
+    <div class="intro-content">
+        <div class="intro-logo">🌍</div>
+        <h1 class="intro-title">Tabuleiro<br><span>Ambiental</span></h1>
+        <p class="intro-sub">Jogo físico-digital de Educação Ambiental</p>
+
+        <div class="player-setup">
+            <label>Número de jogadores:</label>
+            <div class="player-btns">
+                <button class="player-btn active" data-n="2">2</button>
+                <button class="player-btn" data-n="3">3</button>
+                <button class="player-btn" data-n="4">4</button>
+            </div>
+        </div>
+
+        <div class="player-names" id="player-names"></div>
+
+        <button class="btn-start-game" id="btn-start-game">
+            <i class="fa-solid fa-seedling"></i> Iniciar Jogo
+        </button>
+
+        <button class="btn-serial-small" id="btn-serial-intro" onclick="connectSerial()">
+            <i class="fa-solid fa-usb"></i> Conectar Arduino (opcional)
+        </button>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TELA DO JOGO
+═══════════════════════════════════════ -->
+<div id="screen-game" class="screen">
+
+    <!-- TOPO COMPACTO -->
+    <header class="game-header">
+        <div class="header-players" id="header-players"><!-- gerado por JS --></div>
+        <div class="header-center" id="turn-indicator"></div>
+        <div class="serial-pill" id="serial-status" onclick="connectSerial()">
+            <i class="fa-solid fa-usb"></i> Arduino
+        </div>
+    </header>
+
+    <!-- ── VIEW: DADO ── -->
+    <div id="view-dice" class="game-view active">
+        <div class="dice-scene">
+            <div class="dice-3d" id="dice-3d">
+                <!-- Face 1 -->
+                <div class="face front" data-n="1">
+                    <div class="dots d1"><span class="dot"></span></div>
+                </div>
+                <!-- Face 6 -->
+                <div class="face back" data-n="6">
+                    <div class="dots d6">
+                        <span class="dot"></span><span></span><span class="dot"></span>
+                        <span class="dot"></span><span></span><span class="dot"></span>
+                        <span class="dot"></span><span></span><span class="dot"></span>
+                    </div>
+                </div>
+                <!-- Face 2 -->
+                <div class="face right" data-n="2">
+                    <div class="dots d2">
+                        <span></span><span></span><span class="dot"></span>
+                        <span></span><span></span><span></span>
+                        <span class="dot"></span><span></span><span></span>
+                    </div>
+                </div>
+                <!-- Face 5 -->
+                <div class="face left" data-n="5">
+                    <div class="dots d5">
+                        <span class="dot"></span><span></span><span class="dot"></span>
+                        <span></span><span class="dot"></span><span></span>
+                        <span class="dot"></span><span></span><span class="dot"></span>
+                    </div>
+                </div>
+                <!-- Face 3 -->
+                <div class="face top" data-n="3">
+                    <div class="dots d3">
+                        <span></span><span></span><span class="dot"></span>
+                        <span></span><span class="dot"></span><span></span>
+                        <span class="dot"></span><span></span><span></span>
+                    </div>
+                </div>
+                <!-- Face 4 -->
+                <div class="face bottom" data-n="4">
+                    <div class="dots d4">
+                        <span class="dot"></span><span></span><span class="dot"></span>
+                        <span></span><span></span><span></span>
+                        <span class="dot"></span><span></span><span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dice-number" id="dice-number"></div>
+        <div class="dice-instruction" id="dice-instruction">Pressione o botão para rolar!</div>
+        <button class="btn-roll-big" id="btn-roll" onclick="rollDice()">
+            <i class="fa-solid fa-dice"></i> ROLAR DADO
+        </button>
+    </div>
+
+    <!-- ── VIEW: PERGUNTA ── -->
+    <div id="view-question" class="game-view hidden">
+        <div class="question-wrap">
+            <div class="question-topic" id="quiz-topic"></div>
+            <div class="question-text" id="quiz-question"></div>
+            <div class="question-options" id="quiz-options">
+                <button class="opt-btn" id="opt-A" onclick="answer('A')">
+                    <span class="opt-key">A</span>
+                    <span class="opt-text" id="text-A"></span>
+                </button>
+                <button class="opt-btn" id="opt-B" onclick="answer('B')">
+                    <span class="opt-key">B</span>
+                    <span class="opt-text" id="text-B"></span>
+                </button>
+                <button class="opt-btn" id="opt-C" onclick="answer('C')">
+                    <span class="opt-key">C</span>
+                    <span class="opt-text" id="text-C"></span>
+                </button>
+                <button class="opt-btn" id="opt-D" onclick="answer('D')">
+                    <span class="opt-key">D</span>
+                    <span class="opt-text" id="text-D"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── VIEW: FEEDBACK ── -->
+    <div id="view-feedback" class="game-view hidden">
+        <div class="feedback-wrap" id="feedback-wrap">
+            <div class="feedback-big-icon" id="feedback-icon"></div>
+            <div class="feedback-big-title" id="feedback-title"></div>
+            <div class="feedback-big-msg" id="feedback-msg"></div>
+            <div class="feedback-move-tag" id="feedback-move"></div>
+            <button class="btn-next-turn" onclick="nextTurn()">
+                Próximo Turno <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bottom" id="status-bar">
+        <i class="fa-solid fa-leaf"></i>
+        <span id="status-text">Pronto!</span>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     FIM DE JOGO
+═══════════════════════════════════════ -->
+<div id="screen-gameover" class="screen">
+    <div class="gameover-content">
+        <div class="trophy-big">🏆</div>
+        <h1 id="winner-title"></h1>
+        <p id="winner-name"></p>
+        <div class="final-scores" id="final-scores"></div>
+        <button class="btn-restart" onclick="restartGame()">
+            <i class="fa-solid fa-rotate-left"></i> Jogar Novamente
+        </button>
+    </div>
+</div>
+
+<script src="questions.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
