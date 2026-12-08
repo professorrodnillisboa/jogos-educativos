@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lixeira Inteligente | Ciência Makers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="top-bar">
+        <div class="logo-area">
+            <i class="fa-solid fa-recycle spin-icon"></i>
+            <span>Lixeira <strong>Inteligente</strong></span>
+        </div>
+        <div class="status-bar">
+            <div class="status-pill" id="model-status">
+                <i class="fa-solid fa-brain"></i> Carregando IA...
+            </div>
+            <div class="status-pill" id="serial-status" onclick="connectSerial()" title="Clique para conectar ao Arduino (opcional)">
+                <i class="fa-solid fa-usb"></i> Conectar Arduino
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <main class="dashboard">
+
+        <!-- COLUNA ESQUERDA: Câmera -->
+        <section class="camera-section">
+            <div class="section-title">
+                <i class="fa-solid fa-camera"></i> Visão da Esteira
+                <!-- Indicador de scan ativo -->
+                <span class="scan-indicator" id="scan-ring">
+                    <span class="scan-dot"></span> SCAN ATIVO
+                </span>
+            </div>
+
+            <div class="camera-wrapper">
+                <video id="webcam" autoplay playsinline muted></video>
+                <canvas id="overlay-canvas"></canvas>
+
+                <!-- Linha de referência do LDR (zona de detecção) -->
+                <div class="ldr-zone">
+                    <div class="ldr-line-top"></div>
+                    <div class="ldr-label">ZONA DE ANÁLISE</div>
+                    <div class="ldr-line-bottom"></div>
+                </div>
+
+                <!-- Badge resultado ao vivo -->
+                <div class="live-badge" id="live-badge">
+                    <span id="badge-icon">🔍</span>
+                    <span id="badge-label">Aguardando objeto...</span>
+                </div>
+            </div>
+
+            <!-- Botão câmera + info -->
+            <div class="camera-controls">
+                <button class="btn-cam" id="btn-camera" onclick="startCamera()">
+                    <i class="fa-solid fa-play"></i> Iniciar Câmera
+                </button>
+                <div class="cam-info">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Câmera inicia automaticamente após o modelo carregar
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUNA CENTRAL: Decisão da IA + Log Serial -->
+        <section class="result-section">
+            <div class="section-title">
+                <i class="fa-solid fa-microchip"></i> Decisão da IA
+            </div>
+
+            <!-- Card de decisão principal -->
+            <div class="decision-card" id="decision-card">
+                <div class="decision-icon" id="decision-icon">🔍</div>
+                <div class="decision-label" id="decision-label">AGUARDANDO</div>
+                <div class="decision-object" id="decision-object">Nenhum objeto na esteira</div>
+                <div class="decision-confidence" id="decision-confidence"></div>
+                <div class="servo-info" id="servo-info"></div>
+            </div>
+
+            <!-- Objetos detectados no frame atual -->
+            <div class="detections-box">
+                <div class="box-title"><i class="fa-solid fa-list"></i> Objetos no Frame</div>
+                <div id="detections-list">
+                    <div class="no-detect">Aguardando câmera...</div>
+                </div>
+            </div>
+
+            <!-- Monitor Serial (opcional) -->
+            <div class="serial-box">
+                <div class="box-title">
+                    <i class="fa-solid fa-terminal"></i> Monitor
+                    <span class="optional-tag">Arduino opcional</span>
+                </div>
+                <div id="serial-log"></div>
+                <div class="serial-input-row">
+                    <input type="text" id="manual-cmd" placeholder="Comando manual (R ou N)..." />
+                    <button onclick="sendManual()"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUNA DIREITA: Estatísticas -->
+        <section class="stats-section">
+            <div class="section-title">
+                <i class="fa-solid fa-chart-bar"></i> Estatísticas
+            </div>
+
+            <div class="counter-grid">
+                <div class="counter-card recycle">
+                    <div class="counter-number" id="cnt-recycle">0</div>
+                    <div class="counter-label">♻️ Recicláveis</div>
+                </div>
+                <div class="counter-card trash">
+                    <div class="counter-number" id="cnt-trash">0</div>
+                    <div class="counter-label">🗑️ Rejeitos</div>
+                </div>
+                <div class="counter-card total">
+                    <div class="counter-number" id="cnt-total">0</div>
+                    <div class="counter-label">📦 Total</div>
+                </div>
+                <div class="counter-card servo">
+                    <div class="counter-number" id="cnt-servo">0</div>
+                    <div class="counter-label">⚙️ Servo</div>
+                </div>
+            </div>
+
+            <!-- Legenda de classificação -->
+            <div class="class-table-box">
+                <div class="box-title">Legenda de Classificação</div>
+                <div class="class-row recycle-row">
+                    <span class="class-icon">♻️</span>
+                    <span class="class-items">Garrafa · Lata · Copo · Papel · Vidro · Metal · Eletrônicos</span>
+                    <span class="class-servo">SERVO 60°</span>
+                </div>
+                <div class="class-row trash-row">
+                    <span class="class-icon">🗑️</span>
+                    <span class="class-items">Restos orgânicos · Alimentos · Sacolas</span>
+                    <span class="class-servo">PASSA</span>
+                </div>
+            </div>
+
+            <!-- Histórico -->
+            <div class="history-box">
+                <div class="box-title">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Histórico
+                </div>
+                <div id="history-list"></div>
+                <button class="btn-clear" onclick="clearHistory()">
+                    <i class="fa-solid fa-trash"></i> Limpar
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="main.js"></script>
+</body>
+</html>
