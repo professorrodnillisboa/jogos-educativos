@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math-Man: O Labirinto das Potências | Ciência Makers</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="arcade-wrapper">
+        <!-- Dashboard Header -->
+        <header class="game-header">
+            <a href="https://cienciamakers.com.br/jogos" class="back-link"><i class="fa-solid fa-arrow-left"></i> Sair</a>
+            <div class="hud">
+                <div class="score-box">PONTOS: <span id="val-score">0000</span></div>
+                <div class="lives-box">VIDAS: <span id="val-lives">❤❤❤</span></div>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <main id="game-stage">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Math Modal -->
+            <div id="math-modal" class="modal hidden">
+                <div class="modal-content glass">
+                    <div class="icon-pulse"><i class="fa-solid fa-gem"></i></div>
+                    <h2>ATIVAR SUPER PODER!</h2>
+                    <p>Simplifique a expressão para devorar os fantasmas!</p>
+                    <div id="math-question" class="formula">a² · a³ / a⁴</div>
+                    <div class="answer-row">
+                        <span>a</span>
+                        <input type="number" id="math-answer" placeholder="?">
+                    </div>
+                    <button id="math-submit" class="btn-neon">SIMPLIFICAR</button>
+                    <p id="math-feedback" class="feedback"></p>
+                </div>
+            </div>
+
+            <!-- Overlays -->
+            <div id="overlay" class="overlay">
+                <div class="content">
+                    <h1 class="neon-text">MATH-MAN</h1>
+                    <p>Coma os pontos e resolva as expressões para ganhar poder!</p>
+                    <button id="start-btn" class="btn-neon">START GAME</button>
+                    <div class="controls">
+                        <p><i class="fa-solid fa-arrows-up-down-left-right"></i> Use as setas para mover</p>
+                        <p><i class="fa-solid fa-gem" style="color: #fce38a;"></i> Pérolas ativam o desafio matemático</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Victory Screen -->
+            <div id="victory-screen" class="modal hidden">
+                <div class="modal-content glass">
+                    <div class="icon-pulse"><i class="fa-solid fa-trophy" style="color: #f1c40f;"></i></div>
+                    <h1 class="neon-text" style="font-size: 3rem;">VITÓRIA!</h1>
+                    <p>Você dominou o labirinto e as potências!</p>
+                    <button id="victory-btn" class="btn-neon">JOGAR NOVAMENTE</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
