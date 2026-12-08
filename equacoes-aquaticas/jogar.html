@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio das Equações | Ciência Makers</title>
+    <style>
+        :root { --primary: #00d2ff; --secondary: #3a7bd5; --text: #fff; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #001220; font-family: sans-serif; color: white; }
+        #canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        #ui { position: absolute; top: 20px; left: 20px; z-index: 10; pointer-events: none; }
+        #score { font-size: 2rem; font-weight: bold; background: rgba(0,0,0,0.5); padding: 10px 20px; border-radius: 20px; }
+        #equation-panel { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0, 210, 255, 0.4); backdrop-filter: blur(15px); padding: 20px 40px; border-radius: 20px; border: 2px solid var(--primary); z-index: 10; text-align: center; box-shadow: 0 0 30px rgba(0,210,255,0.3); }
+        #problem { font-size: 3.5rem; font-weight: bold; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        #overlay, #game-over { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; justify-content: center; align-items: center; z-index: 100; text-align: center; backdrop-filter: blur(5px); }
+        .modal { background: #111827; padding: 50px; border-radius: 30px; border: 2px solid var(--primary); box-shadow: 0 0 50px rgba(0,210,255,0.2); max-width: 500px; }
+        #camera-preview { 
+            position: absolute; bottom: 30px; right: 30px; width: 320px; height: 240px; 
+            border: 4px solid var(--primary); border-radius: 20px; overflow: hidden; 
+            background: #000; z-index: 50; box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 20px rgba(0,210,255,0.4); 
+        }
+        video { display: none; }
+        #hand-canvas { width: 100%; height: 100%; transform: scaleX(-1); }
+        button { background: linear-gradient(45deg, var(--primary), var(--secondary)); border: none; padding: 18px 50px; color: #fff; font-size: 1.5rem; font-weight: bold; border-radius: 50px; cursor: pointer; margin-top: 25px; transition: transform 0.2s; box-shadow: 0 0 20px rgba(0,210,255,0.4); }
+        button:hover { transform: scale(1.05); }
+        button:disabled { opacity: 0.5; cursor: wait; }
+        #debug { position: absolute; bottom: 10px; left: 10px; font-size: 11px; color: #aaa; z-index: 1000; background: rgba(0,0,0,0.5); padding: 4px 8px; border-radius: 5px; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div id="debug">Iniciando sistema...</div>
+    <div id="ui">
+        <div id="score">Pontos: 0</div>
+    </div>
+    
+    <div id="equation-panel" class="hidden">
+        <div id="problem">2x + 4 = 10</div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="overlay">
+        <div class="modal">
+            <h1 style="color: var(--primary); font-size: 2.5rem; margin-bottom: 20px;">Equações Aquáticas</h1>
+            <p>1. Ligue sua câmera.</p>
+            <p>2. Levante a mão para o peixe pular!</p>
+            <p>3. Pule para o portal com o valor de X.</p>
+            <button id="start-btn">Aguardando Câmera...</button>
+            <p style="font-size: 0.8rem; margin-top: 20px; opacity: 0.7;">Pode usar Barra de Espaço se preferir.</p>
+        </div>
+    </div>
+
+    <div id="game-over" class="hidden">
+        <div class="modal">
+            <h1 style="color: #ff4d4d;">Fim de Jogo!</h1>
+            <p style="font-size: 1.5rem;">Sua pontuação final: <b id="final-score">0</b></p>
+            <button id="restart-btn">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <div id="camera-preview">
+        <video id="video" playsinline muted></video>
+        <canvas id="hand-canvas"></canvas>
+    </div>
+
+    <script type="module">
+        import { HandLandmarker, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest";
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const debug = document.getElementById('debug');
+        const problemPanel = document.getElementById('equation-panel');
+        const problemText = document.getElementById('problem');
+        const scoreEl = document.getElementById('score');
+        const video = document.getElementById('video');
+        const handCanvas = document.getElementById('hand-canvas');
+        const hCtx = handCanvas.getContext('2d');
+        const startBtn = document.getElementById('start-btn');
+
+        // Assets
+        const fishImg = new Image(); fishImg.src = 'assets/fish.png';
+        const bgImg = new Image(); bgImg.src = 'assets/bg.png';
+
+        let gameState = 'START';
+        let score = 0;
+        let pipes = [];
+        let fish = { x: 150, y: 0, vel: 0, w: 90, h: 70, rot: 0 };
+        let currentEq = { q: '', a: 0 };
+        let lastTime = 0;
+        let handLandmarker = null;
+        let lastHandY = 0;
+        let jumpRequested = false;
+        let backgroundX = 0;
+
+        function log(m) { debug.innerText = "Status: " + m; }
+
+        // --- MEDIAPIPE AI ---
+        async function initAI() {
+            log("Carregando IA...");
+            const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm");
+            handLandmarker = await HandLandmarker.createFromOptions(vision, {
+                baseOptions: {
+                    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+                },
+                runningMode: "VIDEO",
+                numHands: 1
+            });
+            log("IA Pronta. Iniciando Câmera...");
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+                video.srcObject = stream;
+                video.play();
+                video.onloadeddata = () => {
+                    handCanvas.width = video.videoWidth;
+                    handCanvas.height = video.videoHeight;
+                    startBtn.innerText = "Começar Aventura";
+                    startBtn.disabled = false;
+                    log("Sistema Online!");
+                    predict();
+                };
+            } catch (err) {
+                log("Erro Câmera: " + err.message);
+                startBtn.innerText = "Jogar sem Câmera";
+                startBtn.disabled = false;
+            }
+        }
+
+        async function predict() {
+            if (handLandmarker && video.readyState >= 2) {
+                const results = handLandmarker.detectForVideo(video, performance.now());
+                hCtx.clearRect(0,0,handCanvas.width, handCanvas.height);
+                hCtx.drawImage(video, 0, 0, handCanvas.width, handCanvas.height);
+
+                if (results.landmarks && results.landmarks.length > 0) {
+                    const drawUtils = new DrawingUtils(hCtx);
+                    for (const landmarks of results.landmarks) {
+                        drawUtils.drawConnectors(landmarks, HandLandmarker.HAND_CONNECTIONS, {color: "#00d2ff", lineWidth: 2});
+                        drawUtils.drawLandmarks(landmarks, {color: "#ff9d00", lineWidth: 1, radius: 2});
+                        
+                        // Detect Jump: Index Finger Tip (8)
+                        const y = landmarks[8].y;
+                        if (lastHandY && lastHandY - y > 0.05) {
+                            jumpRequested = true;
+                        }
+                        lastHandY = y;
+                    }
+                }
+            }
+            requestAnimationFrame(predict);
+        }
+
+        // --- GAME ENGINE ---
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            fish.y = canvas.height / 2;
+        }
+        window.onresize = resize;
+        resize();
+
+        function genEq() {
+            let x = Math.floor(Math.random() * 8) + 1;
+            let a = Math.floor(Math.random() * 3) + 2;
+            let b = Math.floor(Math.random() * 10);
+            let c = a * x + b;
+            currentEq = { q: `${a}x + ${b} = ${c}`, a: x };
+            problemText.innerText = currentEq.q;
+            problemPanel.classList.remove('hidden');
+        }
+
+        function createPipe() {
+            let gapY = Math.random() * (canvas.height - 400) + 200;
+            let correctTop = Math.random() > 0.5;
+            let wrong = currentEq.a + (Math.random() > 0.5 ? 1 : -1);
+            if (wrong <= 0) wrong = currentEq.a + 2;
+            
+            pipes.push({
+                x: canvas.width,
+                gapY: gapY,
+                top: correctTop ? currentEq.a : wrong,
+                bot: correctTop ? wrong : currentEq.a,
+                isTopCorrect: correctTop,
+                passed: false
+            });
+        }
+
+        function update(t) {
+            if (gameState !== 'PLAYING') return;
+
+            if (jumpRequested) { fish.vel = -9; jumpRequested = false; }
+
+            fish.vel += 0.45; // Gravity
+            fish.y += fish.vel;
+            fish.rot = Math.min(Math.PI/4, Math.max(-Math.PI/4, fish.vel * 0.1));
+
+            if (fish.y > canvas.height || fish.y < 0) die();
+
+            if (t - lastTime > 4000) { createPipe(); lastTime = t; }
+
+            pipes.forEach((p, i) => {
+                p.x -= 3.5;
+                if (p.x < fish.x + 20 && !p.passed) {
+                    let isTop = fish.y < p.gapY;
+                    if ((isTop && p.isTopCorrect) || (!isTop && !p.isTopCorrect)) {
+                        score++; scoreEl.innerText = "Pontos: " + score; 
+                        p.popped = true; // Marca para sumir
+                        genEq();
+                    } else { die(); }
+                    p.passed = true;
+                }
+                if (p.x < -150) pipes.splice(i, 1);
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Background (Parallax)
+            if (bgImg.complete && bgImg.naturalWidth !== 0) {
+                backgroundX -= 1.5;
+                if (backgroundX <= -canvas.width) backgroundX = 0;
+                ctx.drawImage(bgImg, backgroundX, 0, canvas.width, canvas.height);
+                ctx.drawImage(bgImg, backgroundX + canvas.width, 0, canvas.width, canvas.height);
+            } else {
+                ctx.fillStyle = '#111'; ctx.fillRect(0,0,canvas.width, canvas.height);
+            }
+
+            // Draw Pipes
+            pipes.forEach(p => {
+                if (!p.popped) {
+                    drawPortal(p.x + 50, p.gapY - 120, p.top);
+                    drawPortal(p.x + 50, p.gapY + 120, p.bot);
+                }
+            });
+
+            // Draw Fish (Styled)
+            ctx.save();
+            ctx.translate(fish.x + fish.w/2, fish.y + fish.h/2);
+            ctx.rotate(fish.rot);
+            ctx.scale(-1, 1); // <--- Inverte o peixe para ele olhar para frente
+            
+            if (fishImg.complete && fishImg.naturalWidth !== 0) {
+                ctx.globalCompositeOperation = 'multiply';
+                ctx.drawImage(fishImg, -fish.w/2, -fish.h/2, fish.w, fish.h);
+                ctx.globalCompositeOperation = 'source-over';
+            } else {
+                ctx.fillStyle = '#ff9d00'; ctx.beginPath();
+                ctx.ellipse(0, 0, fish.w/2, fish.h/2, 0, 0, Math.PI*2); ctx.fill();
+            }
+            ctx.restore();
+
+            requestAnimationFrame((t) => { update(t); draw(); });
+        }
+
+        function drawPortal(x, y, val) {
+            ctx.strokeStyle = '#00d2ff'; ctx.lineWidth = 4;
+            ctx.fillStyle = 'rgba(0, 210, 255, 0.2)';
+            ctx.beginPath(); ctx.arc(x, y, 60, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 36px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(val, x, y + 12);
+        }
+
+        function die() {
+            gameState = 'OVER';
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('game-over').classList.remove('hidden');
+        }
+
+        function start() {
+            score = 0; scoreEl.innerText = "Pontos: 0";
+            pipes = []; fish.y = canvas.height/2; fish.vel = 0;
+            gameState = 'PLAYING';
+            document.getElementById('overlay').classList.add('hidden');
+            document.getElementById('game-over').classList.add('hidden');
+            genEq();
+            lastTime = performance.now();
+        }
+
+        startBtn.disabled = true;
+        startBtn.onclick = start;
+        document.getElementById('restart-btn').onclick = start;
+        window.onkeydown = (e) => { if (e.code === 'Space') jumpRequested = true; };
+
+        initAI();
+        draw();
+    </script>
+</body>
+</html>
