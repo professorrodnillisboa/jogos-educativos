@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Snake: Decimais e Potências | Ciência Makers</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Dashboard Header -->
+        <header class="game-header">
+            <a href="https://cienciamakers.com.br/jogos" class="back-link"><i class="fa-solid fa-arrow-left"></i> Sair</a>
+            <div id="target-display" class="target-panel">
+                ALVO: <span id="target-value">0,001</span>
+            </div>
+            <div class="stats">
+                PONTOS: <span id="val-score">0</span>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <main id="game-stage">
+            <canvas id="snakeCanvas"></canvas>
+
+            <!-- Instructions / Game Over Overlay -->
+            <div id="overlay" class="overlay">
+                <div class="overlay-content">
+                    <h1 id="overlay-title">MATH SNAKE</h1>
+                    <p id="overlay-desc">Coma maçãs para crescer e potências corretas para encolher!</p>
+                    <button id="start-btn" class="btn-primary">INICIAR JOGO</button>
+                    <div class="guide">
+                        <p><i class="fa-solid fa-apple-whole" style="color: #ff4757;"></i> <strong>Maçã:</strong> Aumenta o tamanho.</p>
+                        <p><i class="fa-solid fa-bolt" style="color: #eccc68;"></i> <strong>Potência:</strong> Diminui se for o valor do ALVO.</p>
+                        <p><i class="fa-solid fa-keyboard"></i> Use as <strong>setas</strong> para controlar.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
