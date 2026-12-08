@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabuada Projetora — Ciência Makers</title>
+    <meta name="description" content="Jogo educativo interativo com projetor e câmera — aprenda tabuada movendo o corpo!">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Matter.js - Física -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <!-- MediaPipe Hands (leve e fluido) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+    <!-- Canvas principal do jogo -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Vídeo oculto da câmera -->
+    <video id="webcam" autoplay playsinline></video>
+
+    <!-- Preview da câmera (canto inferior) -->
+    <canvas id="camera-preview"></canvas>
+
+    <!-- HUD - Interface do jogo -->
+    <div id="hud">
+        <div id="score-box">
+            <div class="hud-label">PONTOS</div>
+            <div id="score-value">10</div>
+        </div>
+        <div id="question-box">
+            <div id="question-text">?</div>
+        </div>
+        <div id="score-meta-box">
+            <div class="hud-label" style="color:#ff4466">GAME OVER</div>
+            <div class="hud-meta">0 pts</div>
+            <div class="hud-label" style="color:#00ff88;margin-top:4px">VITÓRIA</div>
+            <div class="hud-meta">100 pts</div>
+        </div>
+    </div>
+
+    <!-- Tela de início -->
+    <div id="start-screen">
+        <div class="screen-content">
+            <div class="logo">🧮</div>
+            <h1>Tabuada<br><span>Projetora</span></h1>
+            <p>Levante as mãos e pegue as bolinhas com a resposta <strong>correta</strong>!<br>
+            Cuidado com as bolinhas erradas — elas custam pontos!</p>
+            <div id="camera-status">📷 Inicializando câmera...</div>
+            <div id="options">
+                <label class="toggle-label">
+                    <input type="checkbox" id="mirror-check" checked>
+                    <span>Espelhar câmera</span>
+                </label>
+                <label class="toggle-label">
+                    <input type="range" id="speed-slider" min="1" max="5" value="3">
+                    <span>Velocidade: <strong id="speed-val">3</strong></span>
+                </label>
+            </div>
+            <button id="start-btn" disabled>AGUARDANDO CÂMERA...</button>
+        </div>
+    </div>
+
+    <!-- Tela de game over -->
+    <div id="gameover-screen">
+        <div class="screen-content">
+            <div class="logo">💥</div>
+            <h1>FIM DE JOGO!</h1>
+            <p id="final-score-text"></p>
+            <button id="restart-btn">JOGAR NOVAMENTE</button>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
