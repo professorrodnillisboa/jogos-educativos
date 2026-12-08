@@ -1,0 +1,18 @@
+{
+    "name": "Universo das Funções App",
+    "short_name": "Funções App",
+    "description": "Enfrente o desafio de ser um professor herói! Supere obstáculos e resolva equações para salvar o semestre.",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#0f172a",
+    "theme_color": "#2563eb",
+    "orientation": "landscape",
+    "icons": [
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

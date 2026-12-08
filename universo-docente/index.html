@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universo das Funções | Ciência Makers</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+</head>
+<body>
+    <div class="game-wrapper">
+        <!-- Dashboard Header -->
+        <header class="game-header">
+            <a href="https://cienciamakers.com.br/jogos" class="back-link"><i class="fa-solid fa-arrow-left"></i> Sair</a>
+            <div class="score-display">Pontos: <span id="val-score">0</span></div>
+            <div class="lives-display">
+                <i class="fa-solid fa-heart"></i> <span id="val-lives">3</span>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <main id="game-stage">
+            <div id="game-container">                
+                <canvas id="gameCanvas" width="1200" height="600"></canvas>
+                
+                <!-- Start Screen -->
+                <div id="start-screen" class="modal">
+                    <div class="modal-content glass">
+                        <div class="victory-icon"><i class="fa-solid fa-user-tie"></i></div>
+                        <h1>Universo das Funções</h1>
+                        <p>Ajude o Professor herói a navegar pelo semestre, resolver equações de funções e convencer o Diretor!</p>
+                        <button id="start-btn" class="btn-primary">Começar Aula <i class="fa-solid fa-play"></i></button>
+                        <div class="instructions-mini">
+                            <span><i class="fa-solid fa-arrows-left-right"></i> Mover</span>
+                            <span><i class="fa-solid fa-arrow-up"></i> Pular</span>
+                            <span><i class="fa-solid fa-keyboard"></i> Espaço: Giz</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Math Modal (Saber do Professor) -->
+                <div id="math-modal" class="modal hidden">
+                    <div class="modal-content glass">
+                        <div class="modal-icon"><i class="fa-solid fa-brain"></i></div>
+                        <h2>Poder das Funções!</h2>
+                        <p>Encontre o valor de X para equilibrar a função!</p>
+                        <div id="math-question" class="equation-box">...</div>
+                        <div class="input-group">
+                            <input type="number" id="math-answer" placeholder="X = ?">
+                            <button id="math-submit" class="btn-primary">Responder</button>
+                        </div>
+                        <p id="math-feedback" class="feedback"></p>
+                    </div>
+                </div>
+
+                <!-- Mobile Controls -->
+                <div id="mobile-controls" class="mobile-only">
+                    <div class="d-pad">
+                        <button id="btn-left" class="control-btn"><i class="fa-solid fa-arrow-left"></i></button>
+                        <button id="btn-right" class="control-btn"><i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="btn-jump" class="control-btn action"><i class="fa-solid fa-arrow-up"></i></button>
+                        <button id="btn-shoot" class="control-btn action fire"><i class="fa-solid fa-pen-nib"></i></button>
+                    </div>
+                </div>
+
+                <!-- Game Over Screen -->
+                <div id="game-over-screen" class="modal hidden">
+                    <div class="modal-content glass">
+                        <h1>Fim da Aula</h1>
+                        <p>Infelizmente você esgotou suas vidas.</p>
+                        <button id="restart-btn" class="btn-primary">Tentar Novamente <i class="fa-solid fa-rotate-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Victory Screen -->
+                <div id="victory-screen" class="modal hidden">
+                    <div class="modal-content glass">
+                        <div class="victory-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                        <h1>VITÓRIA!</h1>
+                        <p>O Diretor foi convencido pelos seus argumentos educativos. Semestre fechado!</p>
+                        <button id="victory-btn" class="btn-primary">Jogar Novamente <i class="fa-solid fa-play"></i></button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Decoration Background -->
+    <div class="bg-deco"></div>
+
+    <script src="main.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('SW Registered'))
+                    .catch(err => console.log('SW Error', err));
+            });
+        }
+    </script>
+</body>
+</html>
