@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-Fish: O Mergulho da Consciência | Ciência Makers</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="water-container">
+        <!-- Dashboard Header -->
+        <header class="game-header">
+            <a href="https://cienciamakers.com.br/jogos" class="back-link"><i class="fa-solid fa-arrow-left"></i> Sair</a>
+            <div class="score-display">Pontos: <span id="val-score">0</span></div>
+            <div class="best-score">Recorde: <span id="val-best">0</span></div>
+        </header>
+
+        <!-- Main Game Area -->
+        <main id="game-stage">
+            <canvas id="ecoCanvas"></canvas>
+            
+            <!-- Underwater HUD for Quiz -->
+            <div id="quiz-hud">
+                <div class="question-container">
+                    <p id="question-text">Pressione Iniciar para mergulhar</p>
+                </div>
+                <div class="options-grid">
+                    <div class="option-item" data-choice="A"><span>A</span> <p id="opt-A">...</p></div>
+                    <div class="option-item" data-choice="B"><span>B</span> <p id="opt-B">...</p></div>
+                    <div class="option-item" data-choice="C"><span>C</span> <p id="opt-C">...</p></div>
+                    <div class="option-item" data-choice="D"><span>D</span> <p id="opt-D">...</p></div>
+                </div>
+            </div>
+
+            <!-- Start/Game Over Overlays -->
+            <div id="overlay" class="overlay">
+                <div class="overlay-content">
+                    <h1 id="overlay-title">Eco-Fish</h1>
+                    <p id="overlay-desc">Ajude o peixinho a sobreviver no oceano poluído!</p>
+                    <button id="start-btn" class="btn-ocean">Mergulhar <i class="fa-solid fa-water"></i></button>
+                    <div class="instructions">
+                        <p><i class="fa-solid fa-keyboard"></i> Use as teclas <strong>A, B, C</strong> ou <strong>D</strong> no seu teclado</p>
+                        <p><i class="fa-solid fa-fish-fins"></i> Responda corretamente para nadar e desviar do lixo</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
