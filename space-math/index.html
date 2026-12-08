@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Math: Desafio da Tabuada | Ciência Makers</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Dashboard Header -->
+        <header class="game-header">
+            <a href="https://cienciamakers.com.br/jogos" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Sair</a>
+            <div class="score-board">Pontos: <span id="score">0</span></div>
+            <div class="best-score">Recorde: <span id="best-score">0</span></div>
+        </header>
+
+        <!-- Main Game Area -->
+        <main id="game-stage">
+            <canvas id="gameCanvas"></canvas>
+            
+            <!-- Mathematical HUD -->
+            <div id="math-hud">
+                <div class="question-box">
+                    <span id="question-text">Pressione Iniciar</span>
+                </div>
+                <div class="input-wrapper">
+                    <input type="number" id="answer-input" placeholder="?" autocomplete="off">
+                </div>
+            </div>
+
+            <!-- Start/Game Over Overlays -->
+            <div id="overlay" class="overlay">
+                <div class="overlay-content">
+                    <h1 id="overlay-title">Space Math</h1>
+                    <p id="overlay-desc">Resolva a conta para dar um impulso no seu foguete!</p>
+                    <button id="start-btn" class="btn-start">Iniciar Missão</button>
+                    <div class="instructions">
+                        <p><i class="fa-solid fa-keyboard"></i> Digite o resultado e aperte Enter</p>
+                        <p><i class="fa-solid fa-rocket"></i> Acerte para subir e desviar dos asteroides</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
