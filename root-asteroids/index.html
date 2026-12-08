@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Root Asteroids: O Desafio da Radiciação | Ciência Makers</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=JetBrains+Mono:wght@800&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Header HUD -->
+        <header class="game-header">
+            <a href="https://cienciamakers.com.br/jogos" class="back-link"><i class="fa-solid fa-arrow-left"></i> Sair</a>
+            <div id="target-root" class="root-display" style="font-size: 2rem;">
+                <span id="root-text">√64</span>
+            </div>
+            <div class="stats">
+                PONTOS: <span id="val-score">0000</span>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <main id="game-stage">
+            <canvas id="asteroidsCanvas"></canvas>
+
+            <!-- Overlays -->
+            <div id="overlay" class="overlay">
+                <div class="content">
+                    <h1>ROOT ASTEROIDS</h1>
+                    <p>Destrua o asteroide com a resposta da radiciação!</p>
+                    <button id="start-btn" class="btn-space">DECOLAR <i class="fa-solid fa-rocket"></i></button>
+                    <div class="controls-guide">
+                        <p><i class="fa-solid fa-square-caret-up"></i> Acelerar | <i class="fa-solid fa-square-caret-left"></i> <i class="fa-solid fa-square-caret-right"></i> Girar</p>
+                        <p><i class="fa-solid fa-keyboard"></i> <strong>ESPAÇO:</strong> Atirar</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
