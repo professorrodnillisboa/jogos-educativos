@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logic Defense | Ciência Makers</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-wrapper">
+        <header class="game-hud">
+            <div class="left-stats">
+                <a href="https://cienciamakers.com.br/jogos" class="btn-exit"><i class="fa-solid fa-house"></i></a>
+                <div class="stat-item">VIDAS: <span id="val-lives">❤❤❤</span></div>
+            </div>
+            
+            <div class="expression-container">
+                <div class="label">CALCULE:</div>
+                <div id="target-expression" class="expression-text">...</div>
+                <div class="input-area">
+                    <input type="number" id="answer-input" placeholder="?" autofocus>
+                </div>
+            </div>
+
+            <div class="right-stats">
+                <div class="stat-item">PONTOS: <span id="val-score">0000</span></div>
+            </div>
+        </header>
+
+        <main id="battleground">
+            <canvas id="defenseCanvas"></canvas>
+            
+            <div id="overlay" class="overlay">
+                <div class="card glass">
+                    <h1 class="neon-title">LOGIC DEFENSE</h1>
+                    <p>Impeça que os intrusos cheguem ao portal digitando o resultado da expressão!</p>
+                    <button id="start-btn" class="btn-action">INICIAR DEFESA</button>
+                    <div class="instructions">
+                        <p><i class="fa-solid fa-keyboard"></i> Digite o resultado e aperte ENTER</p>
+                        <p><i class="fa-solid fa-crosshairs"></i> O laser atinge sempre o inimigo mais próximo</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
