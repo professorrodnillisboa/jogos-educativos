@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math-Tris: O Desafio dos Blocos | Ciência Makers</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Dashboard Header -->
+        <header class="game-header">
+            <a href="https://cienciamakers.com.br/jogos" class="back-link"><i class="fa-solid fa-arrow-left"></i> Sair</a>
+            <div class="stats-group">
+                <div class="stat-item">Pontos: <span id="val-score">0</span></div>
+                <div class="stat-item">Linhas: <span id="val-lines">0</span></div>
+                <div class="stat-item">Recorde: <span id="val-best">0</span></div>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <main id="game-stage">
+            <div class="game-layout">
+                <!-- Left: Tetris Board -->
+                <div class="board-container">
+                    <canvas id="tetrisCanvas"></canvas>
+                </div>
+
+                <!-- Right: Math HUD & Info -->
+                <aside class="game-aside">
+                    <div id="math-hud" class="hud-panel">
+                        <div class="numbers-display">
+                            <span id="num-1" class="number-box">?</span>
+                            <span id="num-2" class="number-box">?</span>
+                        </div>
+                        <p class="math-instruction">Digite o resultado para girar:</p>
+                        <div id="input-buffer" class="buffer-display">
+                            <span>?</span>
+                        </div>
+                        <div class="rotation-info">
+                            <div class="info-row"><i class="fa-solid fa-plus"></i> Soma = Horário</div>
+                            <div class="info-row"><i class="fa-solid fa-minus"></i> Subtração = Anti-horário</div>
+                        </div>
+                    </div>
+
+                    <div class="next-piece-panel hud-panel">
+                        <h3>Próxima</h3>
+                        <canvas id="nextCanvas"></canvas>
+                    </div>
+
+                    <div class="controls-guide hud-panel">
+                        <h3>Controles</h3>
+                        <p><i class="fa-solid fa-arrows-left-right"></i> Mover</p>
+                        <p><i class="fa-solid fa-arrow-down-long"></i> Descer Peça</p>
+                        <p><i class="fa-solid fa-keyboard"></i> <strong>Enter</strong> para queda rápida</p>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Start/Game Over Overlays -->
+            <div id="overlay" class="overlay">
+                <div class="overlay-content">
+                    <h1 id="overlay-title">Math-Tris</h1>
+                    <p id="overlay-desc">Resolva os cálculos para encaixar as peças!</p>
+                    <button id="start-btn" class="btn-primary">Começar Desafio <i class="fa-solid fa-play"></i></button>
+                    <div class="instructions">
+                        <p><i class="fa-solid fa-brain"></i> <strong>Soma:</strong> Gira no sentido <strong>Horário</strong></p>
+                        <p><i class="fa-solid fa-calculator"></i> <strong>Subtração:</strong> Gira no sentido <strong>Anti-horário</strong></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Background Decoration -->
+    <div class="bg-decoration">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
