@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genius</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #0e0e0e;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    color: #e0e0e0;
+    gap: 1.5rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  #level {
+    font-size: 1.1rem;
+    color: #aaa;
+    letter-spacing: 0.05em;
+  }
+
+  #board {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #111;
+    box-shadow: 0 0 0 8px #1a1a1a, 0 0 40px rgba(0,0,0,0.8);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .btn {
+    position: absolute;
+    width: 50%;
+    height: 50%;
+    transition: filter 0.08s;
+  }
+
+  #btn-green  { top: 0; left: 0; border-radius: 100% 0 0 0; background: #1a7a35; }
+  #btn-red    { top: 0; right: 0; border-radius: 0 100% 0 0; background: #a52020; }
+  #btn-yellow { bottom: 0; left: 0; border-radius: 0 0 0 100%; background: #a08010; }
+  #btn-blue   { bottom: 0; right: 0; border-radius: 0 0 100% 0; background: #1045a0; }
+
+  .btn.lit#btn-green  { background: #28e05a; filter: brightness(1.2); }
+  .btn.lit#btn-red    { background: #f04040; filter: brightness(1.2); }
+  .btn.lit#btn-yellow { background: #f0d020; filter: brightness(1.2); }
+  .btn.lit#btn-blue   { background: #2080f0; filter: brightness(1.2); }
+
+  #divider-h {
+    position: absolute; top: 50%; left: 0;
+    width: 100%; height: 10px;
+    background: #0e0e0e; transform: translateY(-50%); z-index: 5;
+  }
+  #divider-v {
+    position: absolute; left: 50%; top: 0;
+    width: 10px; height: 100%;
+    background: #0e0e0e; transform: translateX(-50%); z-index: 5;
+  }
+  #center-circle {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: #0e0e0e;
+    border: 4px solid #222;
+    z-index: 10;
+  }
+
+  #status {
+    font-size: 1rem;
+    color: #aaa;
+    min-height: 1.4rem;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  #start-btn {
+    padding: 12px 36px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 40px;
+    border: 2px solid #444;
+    background: transparent;
+    color: #e0e0e0;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  #start-btn:hover:not(:disabled) {
+    border-color: #fff;
+    color: #fff;
+    background: rgba(255,255,255,0.06);
+  }
+  #start-btn:disabled { opacity: 0.3; cursor: default; }
+
+  #record { font-size: 0.85rem; color: #555; }
+</style>
+</head>
+<body>
+
+<h1>Genius</h1>
+<div id="level">Nível 0</div>
+
+<div id="board">
+  <div class="btn" id="btn-green"  data-color="green"></div>
+  <div class="btn" id="btn-red"    data-color="red"></div>
+  <div class="btn" id="btn-yellow" data-color="yellow"></div>
+  <div class="btn" id="btn-blue"   data-color="blue"></div>
+  <div id="divider-h"></div>
+  <div id="divider-v"></div>
+  <div id="center-circle"></div>
+</div>
+
+<div id="status">Pressione Iniciar para jogar</div>
+<button id="start-btn">Iniciar</button>
+<div id="record">Recorde: 0</div>
+
+<script>
+const COLORS = ['green','red','yellow','blue'];
+const FREQS  = { green: 391.99, red: 329.63, yellow: 261.63, blue: 220.00 };
+
+let sequence = [], playerSeq = [], accepting = false;
+let record = parseInt(localStorage.getItem('genius_record') || '0');
+let audioCtx = null;
+
+document.getElementById('record').textContent = 'Recorde: ' + record;
+
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(color, ms = 320) {
+  try {
+    const ctx = getCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = FREQS[color];
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.45, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + ms / 1000);
+    osc.start(); osc.stop(ctx.currentTime + ms / 1000);
+  } catch(e) {}
+}
+
+function light(color, on) {
+  document.getElementById('btn-' + color).classList.toggle('lit', on);
+}
+
+function flash(color, ms = 360) {
+  return new Promise(res => {
+    light(color, true);
+    playTone(color, ms);
+    setTimeout(() => { light(color, false); setTimeout(res, 80); }, ms);
+  });
+}
+
+async function playError() {
+  for (let i = 0; i < 3; i++) {
+    COLORS.forEach(c => light(c, true));
+    await wait(130);
+    COLORS.forEach(c => light(c, false));
+    await wait(90);
+  }
+}
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function setStatus(msg) { document.getElementById('status').textContent = msg; }
+function setLevel(n)    { document.getElementById('level').textContent = 'Nível ' + n; }
+
+async function showSequence() {
+  accepting = false;
+  setStatus('Observe...');
+  await wait(500);
+  const speed = Math.max(150, 500 - sequence.length * 18);
+  for (const color of sequence) {
+    await flash(color, speed);
+    await wait(60);
+  }
+  setStatus('Sua vez! (' + sequence.length + ' passos)');
+  accepting = true;
+}
+
+async function handleClick(color) {
+  if (!accepting) return;
+  playerSeq.push(color);
+  flash(color, 180);
+  const idx = playerSeq.length - 1;
+
+  if (playerSeq[idx] !== sequence[idx]) {
+    accepting = false;
+    await wait(200);
+    await playError();
+    const reached = sequence.length;
+    if (reached > record) {
+      record = reached;
+      localStorage.setItem('genius_record', record);
+      document.getElementById('record').textContent = 'Recorde: ' + record;
+      setStatus('Novo recorde! Chegou ao nível ' + reached + '. Tente de novo!');
+    } else {
+      setStatus('Errou no nível ' + reached + '. Tente de novo!');
+    }
+    document.getElementById('start-btn').disabled = false;
+    document.getElementById('start-btn').textContent = 'Reiniciar';
+    return;
+  }
+
+  if (playerSeq.length === sequence.length) {
+    accepting = false;
+    setStatus('Certo! 🎉');
+    await wait(700);
+    playerSeq = [];
+    sequence.push(COLORS[Math.floor(Math.random() * 4)]);
+    setLevel(sequence.length);
+    showSequence();
+  }
+}
+
+function startGame() {
+  sequence = [COLORS[Math.floor(Math.random() * 4)]];
+  playerSeq = [];
+  document.getElementById('start-btn').disabled = true;
+  document.getElementById('start-btn').textContent = 'Jogando...';
+  setLevel(1);
+  showSequence();
+}
+
+document.querySelectorAll('.btn').forEach(btn => {
+  btn.addEventListener('click', () => handleClick(btn.dataset.color));
+});
+document.getElementById('start-btn').addEventListener('click', startGame);
+</script>
+</body>
+</html>
